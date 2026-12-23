@@ -252,7 +252,7 @@ async function multiPrepare() {
 function multiBuildChips() {
   const t = todayParts(), start = mkey(cur.y, cur.m);
   $('#multiChips').innerHTML = Array.from({ length: 12 }, (_, i) => { const k = start + i, y = Math.floor(k / 12), m = k % 12;
-    return `<button class="chip${multiSel.has(k) ? ' on' : ''}" data-k="${k}">${MONTHS[m].slice(0, 3)}${y !== t.y ? ' ' + String(y).slice(2) : ''}</button>`; }).join('');
+    return `<button class="chip${multiSel.has(k) ? ' on' : ''}" data-k="${k}">${MONTHS[m].slice(0, 3)}${y !== t.y ? `<small>${y}</small>` : ''}</button>`; }).join('');
 }
 $('#shareMulti').onclick = () => { multiSel.clear(); multiSel.add(mkey(cur.y, cur.m)); multiBuildChips(); $('#multiPanel').hidden = false; multiPrepare(); };
 $('#multiBack').onclick = () => { multiGen++; $('#multiPanel').hidden = true; };

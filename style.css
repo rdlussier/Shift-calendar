@@ -108,3 +108,5 @@ body.selecting #app{padding-bottom:calc(210px + env(safe-area-inset-bottom))}
 #multiPanel .pill{padding:14px 0;font-size:15px;font-weight:800;text-align:center}
 #multiSend:disabled{opacity:.6}
 #shareToast{z-index:6}
+.chip small{display:block;font-size:11px;font-weight:700;opacity:.65;margin-top:1px}
+.chip:has(small){padding:8px 0}
