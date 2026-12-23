@@ -220,24 +220,37 @@ function renderShare() {
   const title = shareView === 'month' ? `Richard's Schedule, ${MONTHS[cur.m]}${cur.y !== todayParts().y ? ' ' + cur.y : ''}` : `Richard's Schedule, ${cur.y}`;
   $('#shareCanvas').innerHTML = `<h1>${title}</h1>` + (shareView === 'month' ? monthHTML(cur.y, cur.m, wt) : yearHTML(cur.y, wt)) + `<div class="lgrow">${legendHTML()}</div>`;
   $('#sMonth').classList.toggle('on', shareView === 'month'); $('#sYear').classList.toggle('on', shareView === 'year');
+  clearTimeout(renderShare.t); renderShare.t = setTimeout(prerender, 150);
 }
 $('#share').onclick = () => { if (selecting) endSelect(); shareView = view; $('#shareView').hidden = false; $('#shareView').classList.remove('clean'); renderShare(); };
 $('#shareTags').onchange = renderShare;
 $('#sMonth').onclick = () => { shareView = 'month'; renderShare(); }; $('#sYear').onclick = () => { shareView = 'year'; renderShare(); };
 $('#shareHide').onclick = () => { $('#shareView').classList.add('clean'); $('#shareShow').hidden = false; };
 $('#shareShow').onclick = () => { $('#shareView').classList.remove('clean'); $('#shareShow').hidden = true; };
-$('#shareImg').onclick = async () => {
-  const b = $('#shareImg'), label = b.textContent; b.disabled = true; b.textContent = 'Making image...';
+let shareBlob = null, shareName = '', shareGen = 0;
+function toast(msg) { const t = $('#shareToast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3500); }
+async function prerender() {
+  const gen = ++shareGen; shareBlob = null;
+  const b = $('#shareImg'); b.textContent = 'Preparing image...'; b.disabled = true;
   try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const node = $('#shareCanvas');
     const cv = await html2canvas(node, { scale: 2, backgroundColor: '#F4F1EC', useCORS: true, windowWidth: node.scrollWidth });
     const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
-    const name = (shareView === 'month' ? `schedule-${cur.y}-${String(cur.m + 1).padStart(2, '0')}` : `schedule-${cur.y}`) + '.png';
-    const file = new File([blob], name, { type: 'image/png' });
+    if (gen !== shareGen) return;
+    shareBlob = blob;
+    shareName = (shareView === 'month' ? `schedule-${cur.y}-${String(cur.m + 1).padStart(2, '0')}` : `schedule-${cur.y}`) + '.png';
+    b.textContent = 'Send as image'; b.disabled = false;
+  } catch (err) { if (gen === shareGen) { b.textContent = 'Send as image'; b.disabled = false; } }
+}
+function downloadBlob() { const a = document.createElement('a'); a.href = URL.createObjectURL(shareBlob); a.download = shareName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+$('#shareImg').onclick = async () => {
+  if (!shareBlob) { toast('Image not ready, trying again...'); await prerender(); if (!shareBlob) return toast('Could not make the image'); }
+  const file = new File([shareBlob], shareName, { type: 'image/png' });
+  try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-  } catch (err) { if (err && err.name !== 'AbortError') alert('Could not make the image: ' + err.message); }
-  b.disabled = false; b.textContent = label;
+    else { downloadBlob(); toast('Image saved to your downloads'); }
+  } catch (err) { if (err && err.name !== 'AbortError') { downloadBlob(); toast('Share failed, saved to downloads instead'); } }
 };
 $('#shareClose').onclick = () => { $('#shareView').hidden = true; };
 

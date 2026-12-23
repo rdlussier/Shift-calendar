@@ -44,13 +44,14 @@
 <aside id="selbar" hidden></aside>
 
 <section id="shareView" hidden>
+  <button id="shareClose" aria-label="Close">&#10005;</button>
   <div id="shareCanvas"></div>
+  <div id="shareToast" hidden></div>
   <div id="shareCtl">
     <div class="seg"><button id="sMonth" class="on">Month</button><button id="sYear">Year</button></div>
     <label class="tog"><span>Include personal tags</span><input type="checkbox" id="shareTags"></label>
-    <button id="shareImg" class="pill wide">Send as image</button>
+    <button id="shareImg" class="pill">Send as image</button>
     <button id="shareHide" class="pill ghost">Hide controls</button>
-    <button id="shareClose" class="pill ghost">Done</button>
   </div>
   <button id="shareShow" hidden aria-label="Show controls"></button>
 </section>
