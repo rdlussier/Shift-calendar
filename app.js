@@ -226,6 +226,19 @@ $('#shareTags').onchange = renderShare;
 $('#sMonth').onclick = () => { shareView = 'month'; renderShare(); }; $('#sYear').onclick = () => { shareView = 'year'; renderShare(); };
 $('#shareHide').onclick = () => { $('#shareView').classList.add('clean'); $('#shareShow').hidden = false; };
 $('#shareShow').onclick = () => { $('#shareView').classList.remove('clean'); $('#shareShow').hidden = true; };
+$('#shareImg').onclick = async () => {
+  const b = $('#shareImg'), label = b.textContent; b.disabled = true; b.textContent = 'Making image...';
+  try {
+    const node = $('#shareCanvas');
+    const cv = await html2canvas(node, { scale: 2, backgroundColor: '#F4F1EC', useCORS: true, windowWidth: node.scrollWidth });
+    const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+    const name = (shareView === 'month' ? `schedule-${cur.y}-${String(cur.m + 1).padStart(2, '0')}` : `schedule-${cur.y}`) + '.png';
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  } catch (err) { if (err && err.name !== 'AbortError') alert('Could not make the image: ' + err.message); }
+  b.disabled = false; b.textContent = label;
+};
 $('#shareClose').onclick = () => { $('#shareView').hidden = true; };
 
 /* ---------- boot ---------- */
