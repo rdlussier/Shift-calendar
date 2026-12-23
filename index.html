@@ -51,9 +51,15 @@
     <div class="seg"><button id="sMonth" class="on">Month</button><button id="sYear">Year</button></div>
     <label class="tog"><span>Include personal tags</span><input type="checkbox" id="shareTags"></label>
     <button id="shareImg" class="pill">Send as image</button>
-    <button id="shareHide" class="pill ghost">Hide controls</button>
+    <button id="shareMulti" class="pill ghost">More months</button>
   </div>
-  <button id="shareShow" hidden aria-label="Show controls"></button>
+  <div id="multiPanel" hidden>
+    <h3>Pick months to send</h3>
+    <div id="multiChips"></div>
+    <button id="multiSend" class="pill" disabled>Send</button>
+    <button id="multiBack" class="pill ghost">Back</button>
+  </div>
+  <div id="shareBatch"></div>
 </section>
 <script src="lib/html2canvas.min.js"></script>
 <script src="app.js"></script>

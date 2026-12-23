@@ -225,8 +225,51 @@ function renderShare() {
 $('#share').onclick = () => { if (selecting) endSelect(); shareView = view; $('#shareView').hidden = false; $('#shareView').classList.remove('clean'); renderShare(); };
 $('#shareTags').onchange = renderShare;
 $('#sMonth').onclick = () => { shareView = 'month'; renderShare(); }; $('#sYear').onclick = () => { shareView = 'year'; renderShare(); };
-$('#shareHide').onclick = () => { $('#shareView').classList.add('clean'); $('#shareShow').hidden = false; };
-$('#shareShow').onclick = () => { $('#shareView').classList.remove('clean'); $('#shareShow').hidden = true; };
+/* multi-month picker */
+const multiSel = new Set(), multiCache = new Map(); let multiGen = 0;
+const mkey = (y, m) => y * 12 + m;
+function multiBlobKey(k) { return k + (($('#shareTags').checked) ? 't' : ''); }
+async function renderMonthBlob(k) {
+  const ck = multiBlobKey(k); if (multiCache.has(ck)) return multiCache.get(ck);
+  const y = Math.floor(k / 12), m = k % 12, wt = $('#shareTags').checked;
+  const box = $('#shareBatch');
+  box.innerHTML = `<h1>Richard's Schedule, ${MONTHS[m]}${y !== todayParts().y ? ' ' + y : ''}</h1>` + monthHTML(y, m, wt) + `<div class="lgrow">${legendHTML()}</div>`;
+  const cv = await html2canvas(box, { scale: 2, backgroundColor: '#F4F1EC', useCORS: true, windowWidth: box.scrollWidth });
+  const blob = await new Promise((r) => cv.toBlob(r, 'image/png'));
+  const file = new File([blob], `schedule-${y}-${String(m + 1).padStart(2, '0')}.png`, { type: 'image/png' });
+  multiCache.set(ck, file); return file;
+}
+function multiUpdateBtn(ready) {
+  const b = $('#multiSend'), n = multiSel.size;
+  b.disabled = !n || !ready; b.textContent = !n ? 'Pick a month' : ready ? `Send ${n} month${n > 1 ? 's' : ''}` : 'Preparing images...';
+}
+async function multiPrepare() {
+  const gen = ++multiGen; multiUpdateBtn(false);
+  try { for (const k of [...multiSel].sort((a, b) => a - b)) { await renderMonthBlob(k); if (gen !== multiGen) return; } }
+  catch (e) { if (gen === multiGen) { $('#multiSend').textContent = 'Could not make images'; } return; }
+  if (gen === multiGen) multiUpdateBtn(true);
+}
+function multiBuildChips() {
+  const t = todayParts(), start = mkey(cur.y, cur.m);
+  $('#multiChips').innerHTML = Array.from({ length: 12 }, (_, i) => { const k = start + i, y = Math.floor(k / 12), m = k % 12;
+    return `<button class="chip${multiSel.has(k) ? ' on' : ''}" data-k="${k}">${MONTHS[m].slice(0, 3)}${y !== t.y ? ' ' + String(y).slice(2) : ''}</button>`; }).join('');
+}
+$('#shareMulti').onclick = () => { multiSel.clear(); multiSel.add(mkey(cur.y, cur.m)); multiBuildChips(); $('#multiPanel').hidden = false; multiPrepare(); };
+$('#multiBack').onclick = () => { multiGen++; $('#multiPanel').hidden = true; };
+$('#multiChips').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c) return; const k = +c.dataset.k;
+  if (multiSel.has(k)) multiSel.delete(k); else multiSel.add(k);
+  c.classList.toggle('on', multiSel.has(k)); multiPrepare();
+});
+$('#multiSend').onclick = async () => {
+  const files = [...multiSel].sort((a, b) => a - b).map((k) => multiCache.get(multiBlobKey(k))).filter(Boolean);
+  if (!files.length) return;
+  try {
+    if (navigator.canShare && navigator.canShare({ files })) await navigator.share({ files });
+    else { files.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }, i * 400)); toast('Images saved to your downloads'); }
+  } catch (err) { if (err && err.name !== 'AbortError') toast('Sharing failed: ' + err.message); }
+};
+$('#shareTags').addEventListener('change', () => { if (!$('#multiPanel').hidden) multiPrepare(); });
 let shareBlob = null, shareName = '', shareGen = 0;
 function toast(msg) { const t = $('#shareToast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3500); }
 async function prerender() {

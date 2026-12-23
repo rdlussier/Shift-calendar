@@ -78,10 +78,10 @@ body.selecting #app{padding-bottom:calc(210px + env(safe-area-inset-bottom))}
 .msg{color:#D64545!important;min-height:18px;margin-top:10px!important}
 /* share */
 #shareView{position:fixed;inset:0;background:var(--mist);z-index:15;display:flex;flex-direction:column;overflow:auto}
-#shareCanvas{width:100%;max-width:560px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px 16px;flex:1}
-#shareCanvas h1{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;font-size:26px;margin:0 0 14px;letter-spacing:-.01em}
-#shareCanvas .month{height:auto}#shareCanvas .grid{max-height:none;grid-template-rows:none!important;grid-auto-rows:84px}
-#shareCanvas .lgrow{display:flex;gap:16px;margin-top:16px;font-size:12px;font-weight:600;color:var(--slate)}
+#shareCanvas,#shareBatch{width:100%;max-width:560px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px 16px;flex:1}
+#shareCanvas h1,#shareBatch h1{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;font-size:26px;margin:0 0 14px;letter-spacing:-.01em}
+#shareCanvas .month,#shareBatch .month{height:auto}#shareCanvas .grid,#shareBatch .grid{max-height:none;grid-template-rows:none!important;grid-auto-rows:84px}
+#shareCanvas .lgrow,#shareBatch .lgrow{display:flex;gap:16px;margin-top:16px;font-size:12px;font-weight:600;color:var(--slate)}
 #shareCtl{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:560px;box-sizing:border-box;margin:0 auto;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px #14213D26}
 #shareCtl .seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px}
 #shareCtl .seg button{padding:11px 0;font-size:15px;font-weight:800}
@@ -91,7 +91,6 @@ body.selecting #app{padding-bottom:calc(210px + env(safe-area-inset-bottom))}
 .tog input:checked{background:var(--ink)}.tog input:checked::after{transform:translateX(18px)}
 #shareCtl .pill{padding:14px 0;font-size:15px;font-weight:800;text-align:center}
 #shareView.clean #shareCtl{display:none}
-#shareShow{position:fixed;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;opacity:.15;background:var(--ink)}
 @keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:0}}
 [hidden]{display:none!important}
 
@@ -100,3 +99,12 @@ body.selecting #app{padding-bottom:calc(210px + env(safe-area-inset-bottom))}
 #shareView.clean #shareClose{display:none}
 #shareToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(190px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;z-index:4}
 #shareCanvas h1{padding-right:44px}
+#shareBatch{position:fixed;left:-9999px;top:0;width:400px;flex:none}
+#multiPanel{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:560px;margin:0 auto;box-sizing:border-box;padding:18px 16px calc(14px + env(safe-area-inset-bottom));background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px #14213D40;display:grid;gap:10px}
+#multiPanel h3{margin:0 4px;font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:18px}
+#multiChips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{border:0;border-radius:14px;padding:13px 0;background:var(--mist);color:var(--ink);font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--mist)}
+#multiPanel .pill{padding:14px 0;font-size:15px;font-weight:800;text-align:center}
+#multiSend:disabled{opacity:.6}
+#shareToast{z-index:6}
